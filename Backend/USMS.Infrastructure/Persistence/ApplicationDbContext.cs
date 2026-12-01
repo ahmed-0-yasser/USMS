@@ -13,6 +13,7 @@ namespace USMS.Infrastructure.Persistence
         {
         }
 
+        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<ServiceRequest> ServiceRequests { get; set; }
         public DbSet<Student> Students { get; set; }
