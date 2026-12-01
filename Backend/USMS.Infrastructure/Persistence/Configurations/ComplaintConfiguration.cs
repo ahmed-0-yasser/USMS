@@ -1,15 +1,13 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using USMS.Entities;
+using USMS.Core.Entities;
 
-namespace USMS.Persistence.Configurations
+namespace USMS.Infrastructure.Persistence.Configurations
 {
     public class ComplaintConfiguration : IEntityTypeConfiguration<Complaint>
     {
         public void Configure(EntityTypeBuilder<Complaint> builder)
         {
-
             builder.Property(c => c.Title)
                 .IsRequired();
 
@@ -24,7 +22,6 @@ namespace USMS.Persistence.Configurations
                 .IsRequired()
                 .HasDefaultValue("Pending");
 
-
             builder.Property(c => c.CreatedAt)
                 .IsRequired();
 
@@ -32,7 +29,6 @@ namespace USMS.Persistence.Configurations
                 .WithMany(s => s.Complaints)
                 .HasForeignKey(c => c.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
-
 
             builder.HasOne(c => c.ResponsibleDepartment)
                 .WithMany()
