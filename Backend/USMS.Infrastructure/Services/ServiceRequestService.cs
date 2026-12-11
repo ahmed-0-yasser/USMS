@@ -261,7 +261,7 @@ namespace USMS.Infrastructure.Services
         /// <param name="departmentId">The ID of the department.</param>
         /// <returns>A collection of service request summaries for the department.</returns>
         public async Task<IEnumerable<ServiceRequestResponseDto>>
-            GetDepartmentRequestsAsync(int departmentId)
+        GetDepartmentRequestsAsync(int departmentId)
         {
             var requests = await _context.ServiceRequests
                 .Where(sr => sr.Service.DepartmentId == departmentId)
@@ -274,7 +274,13 @@ namespace USMS.Infrastructure.Services
                     Status = sr.Status,
                     CreatedAt = sr.CreatedAt,
                     UpdatedAt = sr.UpdatedAt,
-                    RejectionReason = sr.RejectionReason
+                    RejectionReason = sr.RejectionReason,
+                    CertificateType = sr.CertificateType,
+                    Purpose = sr.Purpose,
+                    AcademicYear = sr.AcademicYear,
+                    Semester = sr.Semester,
+                    Notes = sr.Notes,
+                    AssignedEmployeeName = sr.AssignedEmployee != null ? sr.AssignedEmployee.FullName : null
                 })
                 .ToListAsync();
 
@@ -297,6 +303,7 @@ namespace USMS.Infrastructure.Services
 
             return requests;
         }
+
 
         /// <summary>
         /// Updates a service request's status after validating the allowed

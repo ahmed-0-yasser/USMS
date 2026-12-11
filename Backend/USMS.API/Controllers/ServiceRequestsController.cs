@@ -1,11 +1,11 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using USMS.Core.DTOs.ServiceRequests;
 using USMS.Core.Interfaces;
 using USMS.Infrastructure.Persistence;
+using USMS.Core.Common;
 
 namespace USMS.API.Controllers
 {
@@ -45,6 +45,7 @@ namespace USMS.API.Controllers
         /// 403 Forbidden if the authenticated user is not a registered student.
         /// </returns>
         [HttpPost]
+        [Authorize(Roles = Roles.Student)]
         public async Task<IActionResult> CreateRequest([FromBody] CreateServiceRequestDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -85,6 +86,7 @@ namespace USMS.API.Controllers
         /// 403 Forbidden if the authenticated user is not a registered student.
         /// </returns>
         [HttpGet("my-requests")]
+        [Authorize(Roles = Roles.Student)]
         public async Task<IActionResult> GetMyRequests()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -116,6 +118,7 @@ namespace USMS.API.Controllers
         /// 404 Not Found if the request does not exist or does not belong to the student.
         /// </returns>
         [HttpGet("{id:int}")]
+        [Authorize(Roles = Roles.Student)]
         public async Task<IActionResult> GetRequestDetails(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -151,6 +154,7 @@ namespace USMS.API.Controllers
         /// 403 Forbidden if the authenticated user is not a registered student.
         /// </returns>
         [HttpPost("{id:int}/cancel")]
+        [Authorize(Roles = Roles.Student)]
         public async Task<IActionResult> CancelRequest(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -190,6 +194,7 @@ namespace USMS.API.Controllers
         /// 403 Forbidden if the authenticated user is not a registered employee.
         /// </returns>
         [HttpGet("department")]
+        [Authorize(Roles = Roles.Employee)]
         public async Task<IActionResult> GetDepartmentRequests()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -222,6 +227,7 @@ namespace USMS.API.Controllers
         /// 403 Forbidden if the authenticated user is not a registered employee.
         /// </returns>
         [HttpPut("{id:int}/status")]
+        [Authorize(Roles = Roles.Employee)]
         public async Task<IActionResult> UpdateRequestStatus(int id, [FromBody] UpdateServiceRequestStatusDto dto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

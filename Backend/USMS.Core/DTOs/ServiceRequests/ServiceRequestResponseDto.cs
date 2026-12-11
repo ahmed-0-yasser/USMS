@@ -1,4 +1,3 @@
-
 namespace USMS.Core.DTOs.ServiceRequests
 {
     /// <summary>
@@ -45,5 +44,35 @@ namespace USMS.Core.DTOs.ServiceRequests
         /// Gets or sets the full name of the student who submitted the request (filled for staff lists).
         /// </summary>
         public string StudentName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the type of certificate requested, if applicable.
+        /// </summary>
+        public string? CertificateType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the purpose the student stated for the request.
+        /// </summary>
+        public string Purpose { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the academic year stated by the student, if applicable.
+        /// </summary>
+        public string? AcademicYear { get; set; }
+
+        /// <summary>
+        /// Gets or sets the semester stated by the student, if applicable.
+        /// </summary>
+        public string? Semester { get; set; }
+
+        /// <summary>
+        /// Gets or sets the notes the student added to the request, if any.
+        /// </summary>
+        public string? Notes { get; set; }
+
+        /// <summary>
+        /// Gets or sets the full name of the employee the request is assigned to, if any.
+        /// </summary>
+        public string? AssignedEmployeeName { get; set; }
     }
 }

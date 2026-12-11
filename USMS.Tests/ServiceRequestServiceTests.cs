@@ -1353,5 +1353,129 @@ namespace USMS.Tests
             Assert.Equal("Submitted", unchangedRequest!.Status);
         }
 
+        [Fact]
+        public async Task UpdateRequestStatusAsync_ValidTransition_CreatesStudentNotification()
+        {
+            using var context = CreateContext();
+            var department = new Department { Id = 1, Name = "Student Affairs" };
+            var employeeUser = new ApplicationUser { Id = "emp-user", UserName = "employee1", FullName = "Test Employee" };
+            var employee = new Employee
+            {
+                Id = 1,
+                FullName = "Test Employee",
+                UserId = employeeUser.Id,
+                ApplicationUser = employeeUser,
+                DepartmentId = 1,
+                Department = department
+            };
+            var studentUser = new ApplicationUser { Id = "student-user", UserName = "student1", FullName = "Test Student" };
+            var student = new Student
+            {
+                Id = 1,
+                UserId = studentUser.Id,
+                StudentNumber = "20240001",
+                FullName = "Test Student"
+            };
+            var service = new Service
+            {
+                Id = 1,
+                Name = "Enrollment Certificate",
+                IsActive = true,
+                DepartmentId = 1,
+                Department = department
+            };
+            var request = new ServiceRequest
+            {
+                Id = 1,
+                RequestType = "Certificate Request",
+                Status = "Submitted",
+                Purpose = "Visa",
+                StudentId = 1,
+                ServiceId = 1,
+                Service = service
+            };
+
+            context.Departments.Add(department);
+            context.Users.AddRange(employeeUser, studentUser);
+            context.Employees.Add(employee);
+            context.Students.Add(student);
+            context.Services.Add(service);
+            context.ServiceRequests.Add(request);
+            await context.SaveChangesAsync();
+
+            var svc = new ServiceRequestService(context);
+
+            var ok = await svc.UpdateRequestStatusAsync(1, 1, 1,
+                new UpdateServiceRequestStatusDto { Status = "Under Review" });
+
+            Assert.True(ok);
+
+            var notification = Assert.Single(context.Notifications);
+            Assert.Equal("student-user", notification.UserId);
+            Assert.Equal("Request", notification.Type);
+            Assert.Contains("Under Review", notification.Message);
+            Assert.False(notification.IsRead);
+        }
+
+        [Fact]
+        public async Task UpdateRequestStatusAsync_RefusedTransition_CreatesNoNotification()
+        {
+            using var context = CreateContext();
+            var department = new Department { Id = 1, Name = "Student Affairs" };
+            var employeeUser = new ApplicationUser { Id = "emp-user", UserName = "employee1", FullName = "Test Employee" };
+            var employee = new Employee
+            {
+                Id = 1,
+                FullName = "Test Employee",
+                UserId = employeeUser.Id,
+                ApplicationUser = employeeUser,
+                DepartmentId = 1,
+                Department = department
+            };
+            var studentUser = new ApplicationUser { Id = "student-user", UserName = "student1", FullName = "Test Student" };
+            var student = new Student
+            {
+                Id = 1,
+                UserId = studentUser.Id,
+                StudentNumber = "20240001",
+                FullName = "Test Student"
+            };
+            var service = new Service
+            {
+                Id = 1,
+                Name = "Enrollment Certificate",
+                IsActive = true,
+                DepartmentId = 1,
+                Department = department
+            };
+            var request = new ServiceRequest
+            {
+                Id = 1,
+                RequestType = "Certificate Request",
+                Status = "Submitted",
+                Purpose = "Visa",
+                StudentId = 1,
+                ServiceId = 1,
+                Service = service
+            };
+
+            context.Departments.Add(department);
+            context.Users.AddRange(employeeUser, studentUser);
+            context.Employees.Add(employee);
+            context.Students.Add(student);
+            context.Services.Add(service);
+            context.ServiceRequests.Add(request);
+            await context.SaveChangesAsync();
+
+            var svc = new ServiceRequestService(context);
+
+            // Submitted -> Completed is not in the transition table.
+            var ok = await svc.UpdateRequestStatusAsync(1, 1, 1,
+                new UpdateServiceRequestStatusDto { Status = "Completed" });
+
+            Assert.False(ok);
+            Assert.Empty(context.Notifications);
+        }
+
     }
 }
