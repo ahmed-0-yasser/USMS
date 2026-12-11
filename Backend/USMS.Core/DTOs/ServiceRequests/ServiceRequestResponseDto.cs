@@ -1,4 +1,4 @@
-﻿
+
 namespace USMS.Core.DTOs.ServiceRequests
 {
     /// <summary>
@@ -35,5 +35,15 @@ namespace USMS.Core.DTOs.ServiceRequests
         /// Gets or sets the date and time when the request was last updated, if applicable.
         /// </summary>
         public DateTime? UpdatedAt { get; set; }
+
+        /// <summary>
+        /// Gets or sets the reason the request was rejected, if applicable.
+        /// </summary>
+        public string? RejectionReason { get; set; }
+
+        /// <summary>
+        /// Gets or sets the full name of the student who submitted the request (filled for staff lists).
+        /// </summary>
+        public string StudentName { get; set; } = string.Empty;
     }
 }

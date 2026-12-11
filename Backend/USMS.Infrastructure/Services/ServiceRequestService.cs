@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.EntityFrameworkCore;
 using USMS.Core.DTOs.ServiceRequests;
 using USMS.Core.Entities;
@@ -169,7 +169,8 @@ namespace USMS.Infrastructure.Services
                     ServiceName = sr.Service.Name,
                     Status = sr.Status,
                     CreatedAt = sr.CreatedAt,
-                    UpdatedAt = sr.UpdatedAt
+                    UpdatedAt = sr.UpdatedAt,
+                    RejectionReason = sr.RejectionReason
                 })
                 .ToListAsync();
 
@@ -272,9 +273,27 @@ namespace USMS.Infrastructure.Services
                     ServiceName = sr.Service.Name,
                     Status = sr.Status,
                     CreatedAt = sr.CreatedAt,
-                    UpdatedAt = sr.UpdatedAt
+                    UpdatedAt = sr.UpdatedAt,
+                    RejectionReason = sr.RejectionReason
                 })
                 .ToListAsync();
+
+            // Student names are looked up separately so a missing student row never hides a request.
+            var requestIds = requests.Select(r => r.Id).ToList();
+            var owners = await _context.ServiceRequests
+                .Where(sr => requestIds.Contains(sr.Id))
+                .Select(sr => new { sr.Id, sr.StudentId })
+                .ToListAsync();
+            var studentIds = owners.Select(o => o.StudentId).Distinct().ToList();
+            var names = await _context.Students
+                .Where(st => studentIds.Contains(st.Id))
+                .ToDictionaryAsync(st => st.Id, st => st.FullName);
+            foreach (var r in requests)
+            {
+                var owner = owners.First(o => o.Id == r.Id);
+                if (names.TryGetValue(owner.StudentId, out var studentName))
+                    r.StudentName = studentName;
+            }
 
             return requests;
         }
@@ -385,6 +404,23 @@ namespace USMS.Infrastructure.Services
                 : null;
 
             request.AssignedEmployeeId = employeeId;
+
+            // Tell the student about the change (FR-049). Skipped when the student has no user account.
+            var studentUserId = await _context.Students
+                .Where(st => st.Id == request.StudentId)
+                .Select(st => st.UserId)
+                .FirstOrDefaultAsync();
+            if (!string.IsNullOrEmpty(studentUserId))
+            {
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = studentUserId,
+                    Title = "Request status updated",
+                    Message = $"Your request #{request.Id} is now {newStatus}.",
+                    Type = "Request",
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
             request.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();

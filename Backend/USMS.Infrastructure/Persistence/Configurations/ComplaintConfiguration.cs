@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using USMS.Core.Entities;
 
@@ -9,18 +9,21 @@ namespace USMS.Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<Complaint> builder)
         {
             builder.Property(c => c.Title)
-                .IsRequired();
+                .IsRequired()
+                .HasMaxLength(150);
 
             builder.Property(c => c.Description)
                 .HasMaxLength(700)
                 .IsRequired();
 
             builder.Property(c => c.Category)
-                .IsRequired();
+                .IsRequired()
+                .HasMaxLength(100);
 
             builder.Property(c => c.Status)
                 .IsRequired()
-                .HasDefaultValue("Pending");
+                .HasMaxLength(50)
+                .HasDefaultValue("Submitted");
 
             builder.Property(c => c.CreatedAt)
                 .IsRequired();

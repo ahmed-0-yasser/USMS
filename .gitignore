@@ -2,6 +2,7 @@
 bin/
 obj/
 *.user
-appsettings.Development.json
 # Temporary backup files
 *.tmp
+# Local development settings
+Backend/USMS.API/appsettings.Development.json

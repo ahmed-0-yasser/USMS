@@ -1,4 +1,4 @@
-﻿
+
 using System;
 
 namespace USMS.Core.Entities
@@ -13,7 +13,7 @@ namespace USMS.Core.Entities
 
         public DateTime BookedAt { get; set; } = DateTime.UtcNow;
 
-        public string Status { get; set; } = "Pending";
+        public string Status { get; set; } = "Booked";
 
         public AppointmentSlot AppointmentSlot { get; set; } = null!;
 
