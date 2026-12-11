@@ -91,3 +91,14 @@ from the client: the student or employee is always resolved from the signed-in u
 * `docs/TEST_PLAN.md` - automated and manual tests
 * `docs/DEMO_SCRIPT.md` - a 10-minute walkthrough for the presentation
 * `docs/CHANGELOG_INTEGRATION.md` - what was changed while integrating the team's branches
+* ## Core Modules & Test Coverage
+
+The system implements 6 core modules covered by **53 automated xUnit tests** (`dotnet test`):
+
+* **Services Catalog & Information:** Browse active university services, eligibility conditions, required documents, and expected processing times.
+* **Service Requests (25 tests):** Submit Certificate and Enrollment Confirmation requests, track status transitions (`Submitted` → `Under Review` → `Approved` → `Ready` → `Completed` / `Rejected`), and cancel pending requests.
+* **Appointment Slots & Bookings (16 tests):** Manage time slots and capacity (default 10), prevent duplicate and concurrent overbookings, enforce the 6-hour cancellation rule, and record attendance (`CheckedIn`, `NoShow`, `Completed`).
+* **Complaints Management (8 tests):** Submit general complaints, assign responsible departments, and track resolution (`Submitted` → `Under Investigation` → `Resolved`).
+* **Notifications & Dashboard (4 tests):** Automatic in-app notifications on status changes and real-time operational KPIs for managers.
+* **Authentication & Role-Based Access:** JWT authentication supporting four roles (`Student`, `Employee`, `Manager`, `Admin`).
+
